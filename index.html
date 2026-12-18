@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Keluarga Besar H. Moh Syawal</title>
-<meta name="claude:search" content="Website keluarga besar berbahasa Indonesia dengan foto keluarga sebagai latar pembuka, kata sambutan, lorong galeri tiga dimensi yang bisa disusuri dengan menggulir, galeri foto berbentuk kipas, silsilah per generasi, kabar keluarga, dan catatan. Bernuansa hijau tua dan emas dengan ornamen klasik, animasi pembuka dan gulir halus. Mirip situs silaturahmi keluarga besar.">
+<meta name="claude:search" content="Website keluarga besar berbahasa Indonesia dengan foto keluarga sebagai latar pembuka, kata sambutan, lorong galeri tiga dimensi yang bisa disusuri dengan menggulir, galeri foto berbentuk kipas, silsilah per generasi, kabar keluarga, dan catatan. Bernuansa hijau tua dan emas dengan ornamen klasik, animasi pembuka, gulir halus, dan musik latar yang bisa dinyalakan. Mirip situs silaturahmi keluarga besar.">
 <meta name="theme-color" content="#0f211f">
 <link rel="icon" href="img/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,6 +39,18 @@ img{display:block;max-width:100%}
 #cover .bar{width:180px;height:2px;background:var(--line);overflow:hidden}
 #cover .bar i{display:block;height:100%;width:0;background:var(--gold)}
 html:not(.js) #cover{display:none}
+#cover .enter{display:grid;gap:10px;justify-items:center;margin-top:10px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .5s var(--ease),transform .5s var(--ease),visibility .5s}
+#cover.ready .enter{opacity:1;visibility:visible;transform:none}
+#cover.ready .bar{opacity:0;transition:opacity .3s}
+.quiet{background:none;border:0;color:var(--soft);font:500 14px Poppins,sans-serif;cursor:pointer;min-height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:4px}
+.sound{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(15,33,31,.5);color:var(--gold);display:grid;place-items:center;cursor:pointer;flex:none;transition:border-color .2s var(--ease),transform .16s var(--ease)}
+.sound:hover{border-color:var(--gold)}.sound:active{transform:scale(.94)}
+.sound .eq{display:flex;gap:2px;align-items:flex-end;height:14px}
+.sound .eq i{width:3px;background:currentColor;border-radius:1px;height:3px;transition:height .3s}
+.sound.on .eq i{animation:eq 1s ease-in-out infinite alternate}
+.sound.on .eq i:nth-child(2){animation-delay:-.4s}.sound.on .eq i:nth-child(3){animation-delay:-.7s}.sound.on .eq i:nth-child(4){animation-delay:-.2s}
+@keyframes eq{from{height:3px}to{height:14px}}
+@media(prefers-reduced-motion:reduce){.sound.on .eq i{animation:none;height:10px}}
 
 /* Header */
 header{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -200,17 +212,19 @@ footer .logo{margin:0}
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div id="cover" aria-hidden="true"><div class="in">
+<div id="cover"><div class="in">
   <div class="badge-logo" style="width:150px"><img src="img/logo.png" alt=""></div>
   <svg class="orn" viewBox="0 0 300 30" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 15h105M185 15h105"/><circle cx="150" cy="15" r="7"/><path d="M150 4c-8 6-8 16 0 22c8-6 8-16 0-22zM118 15c10-9 20-9 25 0c-5 9-15 9-25 0zM182 15c-10-9-20-9-25 0c5 9 15 9 25 0z"/><circle cx="6" cy="15" r="3"/><circle cx="294" cy="15" r="3"/></svg>
   <b>Keluarga Besar H. Moh Syawal</b>
   <small id="pct">Menyiapkan album keluarga</small>
   <div class="bar"><i id="bar"></i></div>
+  <div class="enter" id="enterBox"><button class="btn solid" id="enter" type="button">Masuk dengan musik</button><button class="quiet" id="enterQuiet" type="button">Masuk tanpa musik</button></div>
 </div></div>
 
 <header id="hdr"><div class="wrap">
   <a class="logo" href="#beranda"><span class="mark"><img src="img/logo-mark.png" alt="Logo Keluarga H. Syawal Tanjung"></span>H. Moh Syawal</a>
   <nav id="nav"><a href="#beranda">Beranda</a><a href="#sambutan">Sambutan</a><a href="#silsilah">Silsilah Keluarga</a><a href="#galeri">Galeri Kenangan</a><a href="#kabar">Kabar Keluarga</a><a href="#catatan">Catatan</a></nav>
+  <button class="sound" id="sound" type="button" aria-label="Nyalakan musik" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
   <button class="menu" id="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="nav"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 1h16M1 7h16M1 13h16"/></svg></button>
 </div></header>
 
@@ -376,6 +390,36 @@ $('lbClose').addEventListener('click',closeLb);
 lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
 addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 
+/* ===== Musik latar =====
+   Taruh lagu di audio/lagu.mp3. Kalau file belum ada, diputar musik suasana buatan (tanpa hak cipta). */
+const MUSIK={src:'audio/lagu.mp3',vol:.35,volLorong:.75};
+const music=(()=>{let el=null,ctx=null,master=null,useSynth=false,on=false,target=MUSIK.vol,cur=0,timers=[];
+ const btn=$('sound');
+ function synth(){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0;
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;master.connect(lp);lp.connect(ctx.destination);
+  const dl=ctx.createDelay(1);dl.delayTime.value=.42;const fb=ctx.createGain();fb.gain.value=.35;dl.connect(fb);fb.connect(dl);dl.connect(master);
+  const hz=m=>440*2**((m-69)/12);
+  const chords=[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,65]];const bell=[72,74,76,79,81,84];let ci=0;
+  function pad(){const t=ctx.currentTime;chords[ci%4].forEach((m,k)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=k?'sine':'triangle';o.frequency.value=hz(m);o.detune.value=(k-1.5)*4;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+2);g.gain.setValueAtTime(.07,t+5.5);g.gain.linearRampToValueAtTime(0,t+8.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+9)});ci++}
+  function ding(){const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz(bell[Math.floor(Math.random()*bell.length)]);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+2.4);o.connect(g);g.connect(master);g.connect(dl);o.start(t);o.stop(t+2.5)}
+  pad();timers.push(setInterval(pad,6000));timers.push(setInterval(()=>Math.random()<.7&&ding(),900))}
+ function setVol(v){cur=v;if(useSynth&&master)master.gain.setTargetAtTime(v*.9,ctx.currentTime,.6);else if(el)el.volume=Math.min(1,v)}
+ let raf=0;function glideVol(){cancelAnimationFrame(raf);if(useSynth){setVol(on?target:0);return}
+  const step=()=>{const goal=on?target:0;cur+=(goal-cur)*.06;if(Math.abs(goal-cur)<.005)cur=goal;setVol(cur);if(cur!==goal)raf=requestAnimationFrame(step);else if(!on&&el)el.pause()};step()}
+ async function start(){on=true;btn.classList.add('on');btn.setAttribute('aria-pressed','true');btn.setAttribute('aria-label','Matikan musik');
+  if(!el&&!useSynth){el=new Audio(MUSIK.src);el.loop=true;el.volume=0;el.preload='auto';
+   try{await el.play()}catch(e){el=null;useSynth=true}}
+  else if(el){try{await el.play()}catch(e){}}
+  if(useSynth){if(!ctx)synth();else ctx.resume()}
+  glideVol()}
+ function stop(){on=false;btn.classList.remove('on');btn.setAttribute('aria-pressed','false');btn.setAttribute('aria-label','Nyalakan musik');glideVol();if(useSynth&&ctx)setTimeout(()=>{if(!on)ctx.suspend()},2500)}
+ btn.addEventListener('click',()=>on?stop():start());
+ addEventListener('lorong',e=>{target=e.detail?MUSIK.volLorong:MUSIK.vol;if(on)glideVol()});
+ document.addEventListener('visibilitychange',()=>{if(!on)return;if(document.hidden){el&&el.pause();ctx&&ctx.suspend()}else{el&&el.play().catch(()=>{});ctx&&ctx.resume()}});
+ return {start,stop}})();
+
 /* Header solid setelah hero */
 const hdr=$('hdr');
 const solid=()=>hdr.classList.toggle('solid',scrollY>40);addEventListener('scroll',solid,{passive:true});solid();
@@ -411,7 +455,10 @@ if(reduce||!hasG){noMotion()}else{
 
  /* preloader: progres nyata dari gambar utama */
  const imgs=[...document.images].filter(i=>!i.loading||i.loading!=='lazy');let done=0;
- const tick=()=>{done++;const p=Math.round(done/imgs.length*100);$('bar').style.width=p+'%';$('pct').textContent='Menyiapkan album keluarga · '+p+'%';if(done>=imgs.length)intro()};
+ const tick=()=>{done++;const p=Math.round(done/imgs.length*100);$('bar').style.width=p+'%';$('pct').textContent='Menyiapkan album keluarga · '+p+'%';if(done>=imgs.length)ready()};
+ function ready(){if(cover.classList.contains('ready'))return;cover.classList.add('ready');$('pct').textContent='Album keluarga sudah siap';$('enter').focus({preventScroll:true})}
+ $('enter').addEventListener('click',()=>{music.start();intro()});
+ $('enterQuiet').addEventListener('click',intro);
  let started=false;
  function intro(){if(started)return;started=true;
   const tl=gsap.timeline({defaults:{ease:'power3.out'}});
@@ -421,8 +468,8 @@ if(reduce||!hasG){noMotion()}else{
     .to(heroRv,{autoAlpha:1,y:0,duration:.8,stagger:.1},'-=.8');
  }
  imgs.forEach(i=>i.complete?tick():(i.addEventListener('load',tick,{once:true}),i.addEventListener('error',tick,{once:true})));
- if(!imgs.length)intro();
- setTimeout(intro,4000);
+ if(!imgs.length)ready();
+ setTimeout(ready,4000);
 
  /* judul bagian naik dari balik mask */
  document.querySelectorAll('.sec-head h2,.greet h3,.all-head h3').forEach(h=>{h.innerHTML=`<span class="mk"><span style="display:block">${h.innerHTML}</span></span>`;gsap.from(h.querySelector('.mk>span'),{yPercent:105,duration:1,ease:'power3.out',scrollTrigger:{trigger:h,start:'top 90%',once:true}})});
@@ -573,7 +620,7 @@ ready.then(([ps])=>{ps=ps.filter(Boolean);if(!ps.length){walk.classList.add('off
  for(let k=0;k<NI;k++)hang(ps[(k+3)%ps.length],(k+.5)*TAU/NI,RIN+.02,false,NO+k+1);
  built=true;if(visible)start()});
 function start(){if(started||!built)return;started=true;stage.classList.add('in');th=target=base()+off;if(!RM)intro={t0:performance.now()}}
-new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)start();else pill.classList.remove('on')},{threshold:.15}).observe(stage);
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;dispatchEvent(new CustomEvent('lorong',{detail:visible}));if(visible)start();else pill.classList.remove('on')},{threshold:.15}).observe(stage);
 requestAnimationFrame(frame);
 setTimeout(()=>{built&&visible&&start()},4000);
 </script>
